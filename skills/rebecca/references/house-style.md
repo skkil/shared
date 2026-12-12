@@ -79,12 +79,16 @@ Copy rules: concrete nouns and verbs from the product's domain; action labels na
 ## 7. App screens
 
 - **Layout:** a left sidebar (navigation, 220-260 px) or a top bar, a content area with a clear title row (title, key filter, one primary action top-right), and an optional inspector panel. Density is moderate: body 14-15 px in data-dense UI, row height 36-44 px.
-- **The core object is the hero:** the week grid, the list, the document. Give it most of the screen; put controls at its edges.
+- **The core object is the hero:** the week grid, the list, the document. Give it most of the screen; put controls at its edges. Size its parts by use (weekend columns narrower when the week is a work week, the active row taller) rather than splitting space evenly.
+- **The product's key comparison lives on the object.** If the product is about plan against actual, draft against setting, budget against spend, draw both on the same block or row (a hatched overrun, a dashed early finish, a strike for "didn't happen"), readable without a legend. A thin side bar or a separate chart that needs a legend lost every blind comparison it was in.
+- **Prototype controls stay outside the product.** A state switcher or "sample" toggle floats in a small labelled panel at a screen corner, outside the app's own header and navigation, so the screen still reads as the real product.
 - **Keyboard and speed:** shortcuts shown in menus and tooltips; optimistic updates with an undo toast instead of spinners; command palette (⌘K) for power users when it fits.
 - **States for every key screen:** ideal; empty first-use (what goes here, how it fills, a direct action or sample data); loading (skeletons after ~200 ms, never "no data" while loading); partial (sparse data that still guides the next step); error (what happened, what to do, input kept). A prototype shows them via a small "state" switcher labelled as a prototype control.
 - **Realistic sample data:** real-looking names, lengths and numbers for the domain, labelled as sample. No "Lorem", "John Doe", "Acme". It must be true inside its own world: weekdays match dates, totals add up, the same number agrees on every screen.
 - **The critical object fits its content.** The block, row or card the user must act on now (the block that just ended, the flagged sentence) is sized for its text and controls at the narrowest supported width; give it a minimum height or an expanded state rather than clipping.
 - **Feedback:** every action changes something visible within 100 ms; destructive actions confirm or offer undo.
+- **Inverted surfaces get their own button styles.** A button inside a dark toast, popover or bar needs its own colour and background pair (for example `--on-inverse`, `--inverse-2`). Overriding only the text colour keeps the base button's light background: white text on white, an Undo nobody can see.
+- **States promise only what exists.** An empty or error state offers actions the brief gives (import from the tools it names, add the first item), never an integration or feature the product doesn't have.
 
 ## 8. Pricing, trust, onboarding
 
@@ -133,3 +137,5 @@ Copy rules: concrete nouns and verbs from the product's domain; action labels na
 | Copy that contradicts the offer ("paid from day one" beside "14 days free") | say it once, the same way: "14-day trial, then $6/month" |
 | A week planner whose hero shows one day as a list | the hero shows the core object the product is named for |
 | No skip link; a whole draft inside `aria-live`; wide tables scrolling sideways on phones | skip link; short live messages; tables stack into labelled rows |
+| App screen: actual shown as a thin side bar with a five-item legend | plan and actual drawn on the same block |
+| Prototype state switcher in the app's own header | a labelled prototype panel outside the product chrome |

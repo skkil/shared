@@ -123,3 +123,10 @@ def test_table_without_mobile_layout_warns(tmp_path):
 def test_inferred_year_accepts_any_year_on_the_page(tmp_path):
     body = "<h1>x</h1><p>Thu 10 Dec</p><pre>2025-01-02,2025-01-03,2025-01-04</pre><p>© 2026</p>"
     assert "date-weekday" not in rules_of(page(tmp_path, body))
+
+
+def test_button_in_toast_with_only_a_text_colour_warns(tmp_path):
+    bad = ".toast .btn { color: var(--on-accent) }"
+    good = ".toast .btn { color: var(--on-accent); background: var(--accent) }"
+    assert "inverse-button" in all_rules_of(page(tmp_path, "<h1>x</h1>", bad))
+    assert "inverse-button" not in all_rules_of(page(tmp_path, "<h1>x</h1>", good))

@@ -3,6 +3,11 @@
 All notable changes to the `skkil` plugin. Versions follow `version` in
 `.claude-plugin/plugin.json`; each release is tagged `skills-v<version>`.
 
+## 0.5.2
+
+- Rebecca: size the core object's parts by use (narrower weekend and away columns), draw the product's key comparison on the object itself (plan and actual on the same block), keep prototype controls outside the product chrome, give inverted surfaces (toasts, popovers, dark bars) their own button styles, and let empty states promise only features that exist.
+- Rebecca: the behaviour and truth pass checks every button variant inside toasts, popovers and dark bars; `design_lint.py` adds an inverse-button warning for a button that sets only its text colour inside an inverted container.
+
 ## 0.5.1
 
 - Rebecca: a behaviour and truth pass before every critique (each interaction the brief names traced or run, sample dates and figures consistent, copy that never contradicts the offer); a broken required interaction or a false detail is a severity-3 finding.

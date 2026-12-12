@@ -74,6 +74,7 @@ RULES = {
     "big-live-region": ("WARN", "G7", "a large aria-live or status region (screen readers re-read all of it on each change)", "announce a short message in a small visually-hidden status element instead"),
     "table-mobile": ("WARN", "G6", "a table with no mobile layout", "under ~640px stack each row as a labelled block, or keep tables to 2-3 narrow columns"),
     "outside-click": ("WARN", "G7", "an outside-click closer that checks contains(e.target) on a page that replaces element content", "a click handler that re-renders a menu detaches e.target, so the closer fires: check e.composedPath() or stop propagation inside the menu"),
+    "inverse-button": ("WARN", "G2", "a button inside a toast, popover or dark bar that overrides its text colour but not its background", "give buttons on inverted surfaces their own colour and background pair"),
     "script-syntax": ("FAIL", "G7", "an inline script that does not parse", "fix the syntax error node reports"),
     "measure": ("WARN", "G1", "no line-length limit for text (ch or em max-width)", "max-width: 65ch (Latin) or 36em (Korean)"),
 }
@@ -285,6 +286,9 @@ def check_css(L, rules):
             hover_outside += 1
         is_root = bool(re.search(r":root|\[data-theme|\.dark\b", sel))
         helper = bool(re.search(r"sr-only|visually-hidden|screen-reader", sel))
+        decl = dict(declarations(body))
+        if re.search(r"(toast|snackbar|popover|tooltip|inverse|dark|banner)[\w-]*\s+[^,{]*(\bbutton\b|\.btn\b|\.button\b|\bbutton:|\.btn[\w-]*)", sel) and "color" in decl and not any(k in decl for k in ("background", "background-color")):
+            L.add("inverse-button", f, line, sel)
         for prop, val in declarations(body):
             low = val.lower()
             if prop.startswith("--"):
