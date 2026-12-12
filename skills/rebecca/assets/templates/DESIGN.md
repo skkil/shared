@@ -13,41 +13,30 @@ and win over this file for that surface only.
 - **Claims we must NOT make:**
 - **Category default (the page every competitor ships) and its predictable opposite (both are the rut):**
 
-## 2. Direction contract (locked after the user picks a direction)
-- **Name / seed key:** (from creative_roll.py; record it with `creative_roll.py record`)
-- **THESIS:** the one idea this product's surfaces own, and the category default they refuse.
-- **OWN-WORLD:** palette + materials + component language, specific enough to recognize with all content removed.
-- **STORY:** what the visitor understands, believes, then does.
-- **FIRST VIEWPORT:** exact composition: what is where, at what scale, where the primary action sits.
-- **SIGNATURE MOMENT:** the one memorable interaction or motion.
-- **WHAT WE SAID NO TO:** defaults deliberately avoided (helps future sessions stay on course).
+## 2. Direction (skkil house style unless the user asked for an expressive brand)
+- **Base:** `assets/house/tokens.css` (Rebecca's skill folder) and references/house-style.md.
+- **What changes for this product, with one reason each:** accent hue ___ / font ___ / light or dark ___
+- **Hero:** which real product screen, in which state, with which sample data.
+- **Signature element:** the one product detail done exceptionally well (not a theme).
+- **Exemplars and what each lends:** ___ / ___
+- **What we said no to:** defaults deliberately avoided.
+- Expressive brand work only: seed key from `creative_roll.py`, own-world description, story.
 
-## 3. Tokens (source of truth; generate platform files from here)
-### Color (OKLCH-derived ramps via `palette.py`; record contrast for every text pair)
-| token | value | role | passes on |
+## 3. Tokens (source of truth; the CSS custom properties win over prose)
+Copy the `:root` block in use here, or point to the file that holds it. Record contrast for every text pair
+(`design_lint.py` prints failures; `palette.py matrix` prints the full matrix).
+
+| token | value | role | contrast |
 |---|---|---|---|
-| color.ground | # | page/app background | |
-| color.ink | # | primary text | ground x.x:1 |
-| color.brand | # | committed brand color | |
-| color.accent | # | actions only | |
-| color.signal.success / warning / danger | # | states | |
-Color strategy: Restrained | Committed | Full palette | Drenched | Two-ink | Tonal | Image-led
-Light/dark decided by the scene sentence, not by category.
+| --bg / --surface / --surface-2 | | grounds | |
+| --text / --text-2 / --text-3 | | text | on --bg x.x:1 |
+| --accent / --on-accent / --accent-text | | actions, focus, links | |
+| --success / --warning / --danger | | states | |
 
-### Type
-| role | family | weights | size / line-height / tracking | why this face |
-|---|---|---|---|---|
-| display | | | | |
-| text | | | | |
-| mono (code/data only) | | | | |
-Scale ratio: ___  Body measure: 60-75ch  Licensing: OFL / commercial (note it)
-
-### Shape, space, depth, motion
-- Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96 (or project's own)
-- Radius scale tied to size/role: ___ (never one radius on everything)
-- Elevation scale (only where layering is real): ___
-- Motion: durations (micro/small/medium/large) ___ ; easings ___ ; springs ___ ; reduced-motion behavior ___
-- Iconography: one family ___, stroke ___, sizes ___
+- Type: one family (+ mono for data); sizes only from --text-*; display 600, tracking -0.03 to -0.045em
+- Spacing: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160 (--space-1 … --space-11)
+- Radius: 8 / 12 / 16, concentric; shadows only on floating layers
+- Motion: 120-200ms on transform and opacity; reduced-motion path
 
 ## 4. Illustration & asset system
 - Medium (pixel / clay 3D / cute 2D / photo / ...):

@@ -3,6 +3,18 @@
 All notable changes to the `skkil` plugin. Versions follow `version` in
 `.claude-plugin/plugin.json`; each release is tagged `skills-v<version>`.
 
+## 0.5.0
+
+- Jennifer and Rebecca: add the shared skkil scoreboard (`scripts/scoreboard.py`, `references/scoreboard.md`, identical in both skills): idea gates and the founder rule, evidence-capped factor scores, min across judges, no rise without new evidence, append-only rounds; design gates G1-G8, a 10-dimension /40 rubric, fresh-critic scoring, blind A/B in both orders, keep-the-best and stop rules.
+- Jennifer and Rebecca: add the prototype loop (`references/prototype-loop.md`): Jennifer briefs and reviews, Rebecca builds, a fresh critic scores, `scoreboard.py design next` decides the next step.
+- Jennifer: rebuilt around skkil's philosophy, with idea rounds (`references/idea-rounds.md`), one-idea verdicts that drop on a failed gate, a design-ready brief template and a gate-by-gate idea card.
+- Rebecca: rebuilt around a clean, product-first house style (`references/house-style.md`, `references/exemplars.md`, `assets/house/tokens.css`) and a build loop of plan, tokens, lint, fresh critique and fix.
+- Rebecca: add `design_lint.py` (tokens, spacing and type scale, token contrast, one primary action, viewport, focus, motion and Korean typesetting checks).
+- Scoreboard: `--mode solo` for Rebecca-only design loops; critiques state whether the judge was independent, and a self-judged critique needs 35/40 to ship; a POLISH round for severity-2 findings left on a shipped round; no A/B or "two misses" stop until a round passes every gate; unchecked gates after a failed one; `rounds` prints the next round number.
+- Rebecca: the house style is grammar, not a brand: each product picks its own accent and one content material, the landing hero lets visitors try the core promise, and primary buttons open a real next step. `design_lint.py` adds radius scale, dead call-to-action, input-border contrast and many-primaries checks; the house tokens add `--border-input` and `--radius-xs`.
+- Jennifer: `doc_lint.py` ignores quoted text and Korean words that merely contain a vague word, and accepts the "sample" label.
+- Rebecca: `slop_lint.py` no longer flags Inter or Geist; critique, critic prompt and DESIGN.md template move to the scoreboard rubric. Studio work (assets, 3D, video, mascots) is unchanged.
+
 ## 0.4.0
 
 - Rebecca: add refinement passes (bolder, quieter, distill, polish, harden, clarify, adapt, delight) as concrete moves.

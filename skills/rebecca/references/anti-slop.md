@@ -2,6 +2,12 @@
 
 Read this before any visual or copy work, and again before delivery.
 
+**skkil default:** for skkil products the clean house style in references/house-style.md wins over everything here.
+A grotesque (Inter, Geist, Pretendard), tinted neutrals, one blue-ish accent, a centred hero over a real product
+screen: these are the conventions the best product sites share, not slop. What stays banned is the fake stuff:
+gradients and glows, invented proof, placeholder content, buzzwords, decoration that shows nothing. The "pick a
+world" advice below applies only to expressive brand work the user asks for.
+
 ## Contents
 1. Why AI design looks like AI design
 2. What actually makes an agent comply (the system)
@@ -64,7 +70,7 @@ When you remove the left column, the model reaches for the right column. Pre-emp
 | Removed | Next default it reaches for | Pre-empt with |
 |---|---|---|
 | Indigo/purple accent | Emerald, then acid green, then terracotta | A hue chosen from the product world, recorded with a reason |
-| Inter | Geist, Space Grotesk, then Fraunces/Instrument Serif | A face picked from the type deck for this world |
+| Inter used without care (default weights, no tracking) | Space Grotesk, then Fraunces/Instrument Serif | The house grotesque set properly (600 display, negative tracking), or a face with a written reason |
 | Purple gradient hero | Dark ground + colored glow, then cream + serif | Ground from the scene sentence; committed color fields |
 | Three icon cards | Bento grid with six accent colors | Show the product working; one dominant item |
 | Gradient orbs | Grid/dot-field background, then grain overlay everywhere | Authored asset or an honest flat field |
@@ -80,12 +86,12 @@ Each tell lists a fix. "Lint" marks tells `slop_lint.py` detects mechanically. T
 ### 4.1 Visual: first generation (2024-25)
 - Purple/indigo/violet gradients, indigo→pink heroes (lint) → one committed brand color owning whole regions.
 - Gradient text on headings or metrics (lint) → size/weight/solid accent.
-- Inter/Roboto/Poppins/Montserrat everywhere (lint) → a face from the world; Inter only for a dense Operate UI with a written reason.
+- Roboto/Poppins/Montserrat everywhere (lint) → the house grotesque set with care (Inter or Geist, Pretendard for Korean), or a face with a written reason.
 - Row of three rounded cards with icon tiles (lint) → show the feature working; vary scale.
 - Glassmorphism on content cards (lint) → translucency only on the control layer, as platforms do.
 - Blurred gradient orbs behind the hero (lint) → authored imagery or flat.
 - Dark mode + neon accents + colored glows (lint) → choose dark only when the scene says so; real elevation.
-- Everything centered, symmetric, equally spaced → asymmetry with a strong axis; rhythm of tight and loose.
+- Everything equally spaced with no rhythm → keep the centred hero if it fits, but vary section density: tight inside groups, loose between them.
 - One border-radius and one soft shadow on everything (lint) → radius and elevation scales tied to role.
 - Thick colored left border on cards/callouts (lint) → spacing, type, or a full tinted surface.
 - Hairline border + wide diffuse shadow on the same card (lint) → commit to one.

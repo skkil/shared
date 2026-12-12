@@ -39,9 +39,9 @@ COPY_EXTS = {".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".md"
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", ".nuxt", ".svelte-kit", ".design", "vendor",
              "Pods", ".dart_tool", ".gradle", "out", "coverage", ".turbo", ".vercel", "DerivedData", ".remotion"}
 
-OVERUSED_FONTS = ["inter", "roboto", "poppins", "montserrat", "open sans", "lato", "space grotesk", "space mono",
+OVERUSED_FONTS = ["roboto", "poppins", "montserrat", "open sans", "lato", "space grotesk", "space mono",
                   "plus jakarta sans", "dm sans", "dm serif display", "dm serif", "fraunces", "playfair display",
-                  "cormorant", "cormorant garamond", "instrument serif", "instrument sans", "geist", "outfit",
+                  "cormorant", "cormorant garamond", "instrument serif", "instrument sans", "outfit",
                   "syne", "newsreader", "recoleta", "ibm plex sans", "ibm plex serif", "ibm plex mono", "manrope",
                   "sora", "lora", "crimson pro", "jetbrains mono"]
 
@@ -124,8 +124,8 @@ R = {r.id: r for r in [
          "show the real output or product state"),
     Rule("hover-image-scale", "warn", "scale-on-hover for images is a stock generated interaction",
          "let images sit still or reveal real detail (caption, alternate state) on hover"),
-    Rule("overused-font", "warn", "a training-data default typeface; nobody chose it, the model did",
-         "pick a face from the product's world (see references/visual-craft.md) or record a specific reason in DESIGN.md and allow it"),
+    Rule("overused-font", "warn", "a 'tasteful AI' reflex typeface; nobody chose it, the model did",
+         "the house grotesque (Inter, Geist, Pretendard for Korean, see references/house-style.md) or a face with a written reason in DESIGN.md"),
     Rule("italic-serif-display", "warn", "oversized italic serif hero headline is the 2026 'tasteful AI' default",
          "match the face to the register; use italic only where the content earns emphasis"),
     Rule("mono-body", "warn", "monospace body text as a 'technical' costume",
@@ -135,7 +135,7 @@ R = {r.id: r for r in [
     Rule("terracotta-accent", "warn", "terracotta/clay accent (~#D97757) is a known AI default (and Anthropic's own accent)",
          "an accent from the product's world, tested for contrast"),
     Rule("safe-accent", "warn", "emerald/acid-green or default indigo/blue-600 as the accent: the next-safest default",
-         "a deliberately chosen hue with a reason; run creative_roll.py for the palette axis if undecided"),
+         "the house accent token, or one hue chosen for this product with a reason in DESIGN.md"),
     Rule("uniform-radius", "warn", "one border-radius on everything flattens hierarchy",
          "a radius scale tied to element size/role (e.g. 4 / 10 / 20 / pill), or a committed sharp system"),
     Rule("same-shadow", "warn", "the same soft gray shadow under every element",
@@ -287,7 +287,7 @@ class Linter:
                 hit("decor-dot", i, ln)
             elif re.search(r"animate-(pulse|ping)\b", ln):
                 hit("decor-dot", i, ln)
-            if re.search(r">\s*0[1-9]\s*(/|\.|—|<)|[\"']0[1-9]\s*/\s*0?\d[\"']|padStart\(2,\s*[\"']0[\"']\)", ln):
+            if re.search(r">\s*0[1-9]\s*(/|\.|—|<)|[\"']0[1-9]\s*/\s*0?\d[\"']", ln) and not re.search(r"padStart|:\d\d|\d:\d", ln):
                 hit("numbered-sections", i, ln)
             if re.search(r"rounded-(lg|xl|2xl|full)", ln) and re.search(r"\b(h|size)-(8|9|10|11|12|14)\b", ln) and \
                     re.search(r"items-center", ln) and re.search(r"justify-center", ln) and re.search(r"\bbg-", ln):
@@ -474,7 +474,7 @@ def collect(paths):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("paths", nargs="+")
+    ap.add_argument("paths", nargs="*")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--github", action="store_true", help="emit GitHub Actions annotations")
     ap.add_argument("--tokens", help="DESIGN.md whose hex colors are the allowed palette")
@@ -486,6 +486,8 @@ def main():
         for r in R.values():
             print(f"{r.sev.upper():4} {r.id:24} {r.why}\n      instead: {r.instead}")
         return
+    if not a.paths:
+        ap.error("give at least one file or folder")
     allow = {k: "cli" for k in a.allow}
     for cand in [Path.cwd() / ".design" / "slop-allow.json", Path(a.paths[0]) / ".design" / "slop-allow.json"]:
         if cand.is_file():

@@ -27,7 +27,7 @@ TBD = re.compile(r"\b(TBD|TBC|TODO|FIXME|XXX)\b|미정|추후\s?(결정|논의|�
 OWNER = re.compile(r"(owner|담당|@\w+|\(\s*[A-Z][a-z]+\s*[,)])", re.I)
 DATE = re.compile(r"(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}|\d{1,2}월\s?\d{1,2}일|\d{4}\.\s?\d{1,2}\.\s?\d{1,2})")
 
-LABEL = re.compile(r"\[(measured|primary|simulated|secondary|anecdote|estimate|assumption)[^\]]*\]", re.I)
+LABEL = re.compile(r"\[(measured|primary|simulated|secondary|anecdote|estimate|assumption|sample)[^\]]*\]", re.I)
 CITE = re.compile(r"(https?://|\(source:|source:|출처|\[\^?\d+\]|\[S\d+\])", re.I)
 NUMERIC = re.compile(
     r"(\d[\d,]*(\.\d+)?\s?%|[$₩€£]\s?\d|\d[\d,]*(\.\d+)?\s?(원|만원|억|조|KRW|USD|million|billion|trillion|[MBK]\b)"
@@ -73,11 +73,13 @@ def add(findings, check, level, line, msg, snippet=""):
 
 def lint_spec(lines, text, f):
     vague = re.compile(r"(?<![\w-])(" + "|".join(VAGUE_EN) + r")(?![\w-])", re.I)
-    vague_ko = re.compile("(" + "|".join(VAGUE_KO) + ")")
+    vague_ko = re.compile("(" + "|".join(VAGUE_KO) + ")(?![가-힣])")
     deung = re.compile(KO_DEUNG)
-    for n, line in lines:
-        if not line.strip() or line.lstrip().startswith("#"):
+    quoted = re.compile(r"\"[^\"]*\"|“[^”]*”|‘[^’]*’|「[^」]*」|`[^`]*`")
+    for n, raw in lines:
+        if not raw.strip() or raw.lstrip().startswith("#"):
             continue
+        line = quoted.sub("", raw)
         for m in vague.finditer(line):
             add(f, "spec", "warn", n, f"vague word '{m.group(0)}': replace with a measurable criterion", line)
         for m in vague_ko.finditer(line):
