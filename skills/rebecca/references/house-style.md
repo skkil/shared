@@ -67,7 +67,7 @@ A good skkil landing page in order (cut what the product can't fill truthfully):
 
 1. **Header:** logo left, 3-5 nav links, sign in, the primary action repeated (small).
 2. **Hero:** headline ~6 words saying what it does for whom (not a slogan), one-sentence lede with the specific mechanism, primary action ("Start 14-day trial") with the price or "no card" detail under it, and the real product, large and working (§1.2). Optional secondary link ("See how it works"). The primary action opens a signup form or dialog on the page.
-3. **The problem in the user's words:** one short section naming today's workaround and where it fails. Specific, not dramatic.
+3. **The problem in the user's words:** one short section naming today's workaround and where it fails. Specific, not dramatic. Show the moment it hurts as an artefact from their world (the reader comment that caught the mistake, the invoice that undercharged, the timer left running overnight), labelled as sample. In blind tests that one artefact made a page memorable where a paragraph made it generic.
 4. **How it works:** 3-4 steps of the first session (import → see → act), each with a real crop of the product, not icons.
 5. **The signature:** one deeper section that only this product can show (an interactive demo, the key screen in detail, a before/after with their own data).
 6. **Proof that is true:** a working demo, a precise spec table, the changelog, the founder's name, a guarantee, the privacy stance. No invented logos or quotes.
@@ -82,7 +82,8 @@ Copy rules: concrete nouns and verbs from the product's domain; action labels na
 - **The core object is the hero:** the week grid, the list, the document. Give it most of the screen; put controls at its edges.
 - **Keyboard and speed:** shortcuts shown in menus and tooltips; optimistic updates with an undo toast instead of spinners; command palette (⌘K) for power users when it fits.
 - **States for every key screen:** ideal; empty first-use (what goes here, how it fills, a direct action or sample data); loading (skeletons after ~200 ms, never "no data" while loading); partial (sparse data that still guides the next step); error (what happened, what to do, input kept). A prototype shows them via a small "state" switcher labelled as a prototype control.
-- **Realistic sample data:** real-looking names, lengths and numbers for the domain, labelled as sample. No "Lorem", "John Doe", "Acme".
+- **Realistic sample data:** real-looking names, lengths and numbers for the domain, labelled as sample. No "Lorem", "John Doe", "Acme". It must be true inside its own world: weekdays match dates, totals add up, the same number agrees on every screen.
+- **The critical object fits its content.** The block, row or card the user must act on now (the block that just ended, the flagged sentence) is sized for its text and controls at the narrowest supported width; give it a minimum height or an expanded state rather than clipping.
 - **Feedback:** every action changes something visible within 100 ms; destructive actions confirm or offer undo.
 
 ## 8. Pricing, trust, onboarding
@@ -127,3 +128,8 @@ Copy rules: concrete nouns and verbs from the product's domain; action labels na
 | Primary button to `#pricing`, `#` or a page that doesn't exist | an inline signup form or dialog, or the brief's real url |
 | Highlights inside a sentence built as buttons, so the line breaks into boxes | inline element, `box-decoration-break: clone` |
 | Input borders too faint to find the field | `--border-input` (≥ 3:1 against the background) |
+| A demo control that doesn't do what it says (a menu that closes when you pick an option) | trace or run every interaction before the critique |
+| Sample dates with the wrong weekday, totals that disagree between sections | check the sample world for truth like real data |
+| Copy that contradicts the offer ("paid from day one" beside "14 days free") | say it once, the same way: "14-day trial, then $6/month" |
+| A week planner whose hero shows one day as a list | the hero shows the core object the product is named for |
+| No skip link; a whole draft inside `aria-live`; wide tables scrolling sideways on phones | skip link; short live messages; tables stack into labelled rows |

@@ -86,10 +86,10 @@ Every verdict other than drop carries a `kill_if` line with a date: the result t
 | G1 Tokens only | Every colour, font size, spacing value and radius comes from the tokens; no raw values off the scale | `design_lint.py` |
 | G2 Contrast | Body text ≥ 4.5:1, large text and UI ≥ 3:1, in every theme the page ships | `design_lint.py` on token pairs, plus a look at text on images |
 | G3 One goal | One primary-styled (filled accent) action per view, and it leads somewhere real (a signup form or dialog on the page, or a real url), not just to #pricing; the H1 says what the product does. App screens: the view title names the view, the primary is the screen's main job, and repeated row actions are secondary or ghost | lint count + judge |
-| G4 Real evidence | Product shown as real UI or a faithful mock with realistic, labelled sample data; no invented logos, testimonials, user counts, ratings or metrics | judge |
+| G4 Real evidence | Product shown as real UI or a faithful mock with realistic, labelled sample data that is true inside its own world (dates match weekdays, a figure agrees everywhere it appears, copy doesn't contradict the brief); no invented logos, testimonials, user counts, ratings or metrics | `design_lint.py` (dates) + judge |
 | G5 No slop tells | `slop_lint.py` reports no FAIL | script |
 | G6 Responsive | At 390 px: no horizontal scroll, tap targets ≥ 44 px, inputs ≥ 16 px. At 1440 px: no empty half viewport. Desktop-only app screens: 1280-1920 px with no overflow and pointer targets ≥ 28 px; a mobile layout only if the brief asks for one | `capture.py --overflow` where a browser exists, else lint + code reading |
-| G7 States | Hover, focus-visible and active styles; app screens have empty, loading, error and partial states | lint + judge |
+| G7 States and behaviour | Hover, focus-visible and active styles; app screens have empty, loading, error and partial states; every interaction the brief names works (traced in code or run); a skip link, and live regions only for short messages | lint + judge |
 | G8 Korean | `lang="ko"`, `word-break: keep-all`, Pretendard, body line-height ≥ 1.6, letter-spacing 0 on body | `design_lint.py` |
 
 ### Dimensions (0-4 each, total /40; apply the anchors literally)

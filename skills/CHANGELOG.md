@@ -3,6 +3,13 @@
 All notable changes to the `skkil` plugin. Versions follow `version` in
 `.claude-plugin/plugin.json`; each release is tagged `skills-v<version>`.
 
+## 0.5.1
+
+- Rebecca: a behaviour and truth pass before every critique (each interaction the brief names traced or run, sample dates and figures consistent, copy that never contradicts the offer); a broken required interaction or a false detail is a severity-3 finding.
+- Rebecca: `design_lint.py` adds date-weekday, inline-script syntax (with node), outside-click closers that misfire on re-rendered menus, re-rendered live regions, tables without a mobile layout and a missing skip link.
+- Rebecca: the landing problem section shows the moment it hurts as an artefact from the user's world; the hero shows the core object the product is named for.
+- Scoreboard: G4 now covers internally true sample data and G7 covers working interactions; the critique summary prints its gate result correctly.
+
 ## 0.5.0
 
 - Jennifer and Rebecca: add the shared skkil scoreboard (`scripts/scoreboard.py`, `references/scoreboard.md`, identical in both skills): idea gates and the founder rule, evidence-capped factor scores, min across judges, no rise without new evidence, append-only rounds; design gates G1-G8, a 10-dimension /40 rubric, fresh-critic scoring, blind A/B in both orders, keep-the-best and stop rules.

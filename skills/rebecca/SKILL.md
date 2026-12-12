@@ -73,6 +73,7 @@ Read `references/house-style.md` once per session and `references/exemplars.md` 
    python scripts/capture.py http://localhost:8000         # screenshots, if a browser is available
    ```
    Without a browser, say so; the critic then judges from code, which measured studies show is a usable signal.
+   Then the **behaviour and truth pass** (references/critique-qa.md §2 step 0): every interaction the brief names traced or run in node, dates and repeated figures consistent, no copy that contradicts the brief, sample labels visible at every width. In blind tests, rounds lost on exactly these, not on taste.
 5. **Fresh critique.** Spawn a subagent with `assets/templates/critic-prompt.md`, the brief's goal line, the artifact path, the lint output and any screenshots, and nothing about your intentions. It returns `critique.json` in the scoreboard format: gates G1-G8 with evidence, ten dimensions 0-4 with evidence, up to five findings (standard → gap → fix, severity 0-4), and, once a best round exists, a blind A/B against it in both orders. Without subagents, do a deliberate cold read with the same prompt, set `"independent": false`, and say it was self-judged.
 6. **Fix and repeat.** `scoreboard.py design next` says REVISE, PIVOT, POLISH or STOP. Fix only the listed findings, starting from the best round; keep what the keep list protects; add nothing a finding didn't ask for. Default 3 rounds.
 7. **Deliver** the best round: what was built, the scores (gates, total/40, open findings), key decisions with reasons, and what was not checked.

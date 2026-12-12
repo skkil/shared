@@ -93,3 +93,33 @@ def test_faint_input_border_fails(tmp_path):
 def test_screen_reader_helper_may_use_one_pixel(tmp_path):
     style = ".sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0 }"
     assert "off-scale-space" not in all_rules_of(page(tmp_path, "<h1>x</h1>", style))
+
+
+def test_wrong_weekday_fails(tmp_path):
+    body = "<h1>x</h1><p>Mon 8 Dec 2026</p><p>Tue 8 Dec 2026</p><p>12월 9일 (수)</p><p>© 2026</p>"
+    found = [f for f in dl.lint([str(page(tmp_path, body))], []) if f["rule"] == "date-weekday"]
+    assert len(found) == 1 and "Mon 8 Dec" in found[0]["message"]
+
+
+def test_outside_click_closer_that_breaks_rerendered_menus_warns(tmp_path):
+    js = "<script>document.addEventListener('click', e => { if (!menu.contains(e.target)) close(); }); menu.innerHTML = '<b>x</b>';</script>"
+    assert "outside-click" in all_rules_of(page(tmp_path, "<h1>x</h1>" + js))
+
+
+def test_rerendered_live_region_warns_but_a_status_message_does_not(tmp_path):
+    js = "<script>document.getElementById('view').innerHTML = '<p>' + t + '</p>';</script>"
+    body = '<h1>x</h1><div id="view" aria-live="polite"></div><p id="form-msg" aria-live="polite"></p>' + js
+    found = [f for f in dl.lint([str(page(tmp_path, body))], []) if f["rule"] == "big-live-region"]
+    assert len(found) == 1 and "#view" in found[0]["message"]
+
+
+def test_table_without_mobile_layout_warns(tmp_path):
+    body = "<h1>x</h1><table><tr><td>a</td></tr></table>"
+    assert "table-mobile" in all_rules_of(page(tmp_path, body))
+    stacked = "@media (max-width: 640px) { tr { display: block } }"
+    assert "table-mobile" not in all_rules_of(page(tmp_path, body, stacked))
+
+
+def test_inferred_year_accepts_any_year_on_the_page(tmp_path):
+    body = "<h1>x</h1><p>Thu 10 Dec</p><pre>2025-01-02,2025-01-03,2025-01-04</pre><p>© 2026</p>"
+    assert "date-weekday" not in rules_of(page(tmp_path, body))

@@ -629,7 +629,7 @@ def cmd_design_critique(args):
     for w in warnings:
         print(f"note: {w}")
     failed = [g for g, v in result["gates"].items() if v == "fail"]
-    print(f"round {rnd['round']}: {result['total']}/40" + ("" if result["independent"] else " (self-judged)") + ", gates {'all pass' if not failed else 'FAIL ' + ', '.join(failed)}"
+    print(f"round {rnd['round']}: {result['total']}/40" + ("" if result["independent"] else " (self-judged)") + f", gates {'all pass' if not failed else 'FAIL ' + ', '.join(failed)}"
           + (f", regressed {', '.join(result['regressed'])}" if result["regressed"] else "")
           + (", beats best in both orders" if result["beat_best"] else ", does not beat best" if result["beat_best"] is False else "")
           + (", SHIP bar met" if result["ship"] else ""))

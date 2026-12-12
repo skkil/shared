@@ -17,7 +17,11 @@ import argparse
 import json
 import math
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+from datetime import date
 from collections import defaultdict
 from pathlib import Path
 
@@ -65,6 +69,12 @@ RULES = {
     "ko-line-height": ("FAIL", "G8", "Korean body line-height below 1.6", "1.6-1.75 for Korean body text"),
     "light-weight": ("WARN", "G1", "font-weight below 400", "400 or more; light weights read poorly, Hangul worst"),
     "heavy-display": ("WARN", "G1", "headline weight 700+", "600 with negative tracking reads more refined"),
+    "date-weekday": ("FAIL", "G4", "a date whose weekday is wrong for its year", "fix the weekday or the date; sample data must be internally true"),
+    "skip-link": ("WARN", "G7", "no skip link to the main content", '<a class="skip" href="#main">Skip to content</a> as the first focusable element'),
+    "big-live-region": ("WARN", "G7", "a large aria-live or status region (screen readers re-read all of it on each change)", "announce a short message in a small visually-hidden status element instead"),
+    "table-mobile": ("WARN", "G6", "a table with no mobile layout", "under ~640px stack each row as a labelled block, or keep tables to 2-3 narrow columns"),
+    "outside-click": ("WARN", "G7", "an outside-click closer that checks contains(e.target) on a page that replaces element content", "a click handler that re-renders a menu detaches e.target, so the closer fires: check e.composedPath() or stop propagation inside the menu"),
+    "script-syntax": ("FAIL", "G7", "an inline script that does not parse", "fix the syntax error node reports"),
     "measure": ("WARN", "G1", "no line-length limit for text (ch or em max-width)", "max-width: 65ch (Latin) or 36em (Korean)"),
 }
 
@@ -406,6 +416,88 @@ def visible_text(html):
     return re.sub(r"<[^>]+>", " ", html)
 
 
+WEEKDAYS_EN = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
+WEEKDAYS_KO = {"월": 0, "화": 1, "수": 2, "목": 3, "금": 4, "토": 5, "일": 6}
+MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+WD = r"(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?"
+MO = r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
+DATE_PATTERNS = [
+    (re.compile(WD + r",?\s+(\d{1,2})\s+" + MO + r"(?:,?\s+(20\d\d))?"), "wdm"),
+    (re.compile(WD + r",?\s+" + MO + r"\s+(\d{1,2})(?:,?\s+(20\d\d))?"), "wmd"),
+    (re.compile(r"(?:(20\d\d)년\s*)?(\d{1,2})월\s*(\d{1,2})일\s*\(?([월화수목금토일])(?:\)|요일)"), "ko"),
+]
+
+
+def _weekday(year, month, day):
+    try:
+        return date(year, month, day).weekday()
+    except ValueError:
+        return None
+
+
+def check_dates(L, f, text):
+    plain = re.sub(r"<style[^>]*>.*?</style>", " ", text, flags=re.S | re.I)
+    years = re.findall(r"\b(20\d\d)\b", re.sub(r"<[^>]+>", " ", plain))
+    page_year = int(max(set(years), key=years.count)) if years else None
+    seen = set()
+    for pat, kind in DATE_PATTERNS:
+        for m in pat.finditer(plain):
+            if kind == "ko":
+                y, mo, d, wd = m.group(1), int(m.group(2)), int(m.group(3)), WEEKDAYS_KO[m.group(4)]
+            elif kind == "wdm":
+                wd, d, mo, y = WEEKDAYS_EN[m.group(1).lower()], int(m.group(2)), MONTHS[m.group(3).lower()], m.group(4)
+            else:
+                wd, mo, d, y = WEEKDAYS_EN[m.group(1).lower()], MONTHS[m.group(2).lower()], int(m.group(3)), m.group(4)
+            year = int(y) if y else page_year
+            if year is None or (m.group(0), year) in seen:
+                continue
+            seen.add((m.group(0), year))
+            try:
+                real = date(year, mo, d).weekday()
+            except ValueError:
+                L.add("date-weekday", f, line_of(text, m.start()), f"{m.group(0)} is not a date in {year}")
+                continue
+            if not y and any(_weekday(int(o), mo, d) == wd for o in set(years)):
+                continue
+            if real != wd:
+                L.add("date-weekday", f, line_of(text, m.start()), f"{m.group(0).strip()} ({year}{'' if y else ', the page year'}) is a {date(year, mo, d).strftime('%A')}")
+
+
+def element_text(text, start):
+    tag = re.match(r"<([a-zA-Z0-9]+)", text[start:]).group(1)
+    depth, i = 0, start
+    for t in re.finditer(r"<(/?)" + tag + r"\b[^>]*?(/?)>", text[start:], re.I):
+        if t.group(2):
+            continue
+        depth += -1 if t.group(1) else 1
+        if depth == 0:
+            return text[start:start + t.end()]
+    return text[start:start + 2000]
+
+
+def check_scripts(L, f, text):
+    scripts = [(m.start(), m.group(1), m.group(2)) for m in re.finditer(r"<script\b([^>]*)>(.*?)</script>", text, re.S | re.I) if "src=" not in m.group(1)]
+    js = "\n".join(body for _, _, body in scripts)
+    if re.search(r"addEventListener\(\s*['\"](click|pointerdown|mousedown)", js) and re.search(r"\.contains\(\s*(e|ev|evt|event)\.target\s*\)", js) and re.search(r"\.(innerHTML|replaceChildren|textContent)\s*=|replaceChildren\(", js) and "composedPath" not in js:
+        L.add("outside-click", f, 1, "")
+    node = shutil.which("node")
+    if not node:
+        return
+    for start, attrs, body in scripts:
+        if re.search(r'type=["\'](?!module|text/javascript|application/javascript)', attrs) or not body.strip():
+            continue
+        suffix = ".mjs" if "module" in attrs else ".js"
+        with tempfile.NamedTemporaryFile("w", suffix=suffix, delete=False) as tmp:
+            tmp.write(body)
+        try:
+            r = subprocess.run([node, "--check", tmp.name], capture_output=True, text=True, timeout=20)
+        finally:
+            Path(tmp.name).unlink(missing_ok=True)
+        if r.returncode != 0:
+            msg = next((ln for ln in r.stderr.splitlines() if "Error" in ln), r.stderr.strip()[:120])
+            L.add("script-syntax", f, line_of(text, start), msg)
+
+
 def check_html(L, f, text, rules, tokens):
     if not re.search(r'<meta[^>]+name=["\']viewport', text, re.I):
         L.add("viewport", f, 1, "")
@@ -445,6 +537,23 @@ def check_html(L, f, text, rules, tokens):
     total = len(primary.findall(text))
     if len(sections) == 1 and total > 3:
         L.add("many-primaries", f, 1, f"{total} primary-styled elements")
+    check_dates(L, f, text)
+    check_scripts(L, f, text)
+    if re.search(r"<(nav|header)\b", text, re.I) and len(sections) > 2 and not re.search(r"<a\b[^>]*>[^<]*(skip|본문)", text, re.I):
+        L.add("skip-link", f, 1, "")
+    for m in re.finditer(r"<[a-zA-Z0-9]+\b[^>]*(aria-live=[\"'](polite|assertive)|role=[\"'](status|alert|log))[^>]*>", text, re.I):
+        n = len(visible_text(element_text(text, m.start())).split())
+        ident = re.search(r'\bid=["\']([\w-]+)', m.group(0))
+        small = re.match(r"<(p|span|output|small|strong|em)\b", m.group(0), re.I) or re.search(r"msg|message|status|toast|alert|announce|sr-only|visually-hidden|count|result", m.group(0), re.I)
+        filled = n == 0 and ident and not small and re.search(r"['\"#]" + re.escape(ident.group(1)) + r"['\"]", text) and re.search(r"innerHTML\s*[+]?=\s*[`'\"][^`'\"]*<", text)
+        if n > 60:
+            L.add("big-live-region", f, line_of(text, m.start()), f"about {n} words")
+        elif filled:
+            L.add("big-live-region", f, line_of(text, m.start()), f"#{ident.group(1)} is filled by script; a re-rendered live region is read again in full")
+    if re.search(r"<table\b", text, re.I):
+        mobile = any(re.search(r"max-width", " ".join(ctx)) and re.search(r"\b(table|thead|tbody|tr|td|th)\b", sel) for _, sel, _, ctx, _ in rules)
+        if not mobile:
+            L.add("table-mobile", f, line_of(text, text.lower().find("<table")), "")
     single = not any(x.suffix.lower() in (".html", ".htm") and x != f for x in f.parent.glob("*.htm*"))
     for m in re.finditer(r"<a\b[^>]*>", text, re.I):
         tag = m.group(0)
